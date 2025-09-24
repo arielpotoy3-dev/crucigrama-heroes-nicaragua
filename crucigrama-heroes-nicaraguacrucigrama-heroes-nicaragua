@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crucigrama de la Historia: Héroes de Nicaragua</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f5f3f0 0%, #e8e2d5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 1200px;
+            width: 100%;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            background: #3498db;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .level-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .level-btn.active {
+            background: #e74c3c;
+        }
+
+        .game-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .crossword-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 40px);
+            grid-template-rows: repeat(10, 40px);
+            gap: 2px;
+            justify-content: center;
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #bdc3c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            background: white;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .cell.black {
+            background: #2c3e50;
+            border-color: #2c3e50;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: transparent;
+        }
+
+        .cell.correct {
+            background: #2ecc71;
+            color: white;
+            animation: correctPulse 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .clues-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .clues-title {
+            color: #2c3e50;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .clue-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clue-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .clue-number {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: modalAppear 0.5s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .celebration {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 1.5em;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .game-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .crossword-grid {
+                grid-template-columns: repeat(10, 30px);
+                grid-template-rows: repeat(10, 30px);
+            }
+            
+            .cell {
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+            
+            .cell input {
+                font-size: 14px;
+            }
+            
+            .title {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">Crucigrama de la Historia</h1>
+            <p class="subtitle">Héroes de Nicaragua</p>
+        </div>
+
+        <div class="level-selector">
+            <button class="level-btn active" onclick="selectLevel(1)">Nivel 1: Primeros Héroes</button>
+            <button class="level-btn" onclick="selectLevel(2)">Nivel 2: Guerra Nacional</button>
+            <button class="level-btn" onclick="selectLevel(3)">Nivel 3: Siglo XX</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="game-content">
+            <div class="crossword-section">
+                <div class="crossword-grid" id="crosswordGrid"></div>
+            </div>
+            
+            <div class="clues-section">
+                <h3 class="clues-title">Pistas</h3>
+                <div id="cluesContainer"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="checkAnswers()">Verificar Respuestas</button>
+            <button class="btn btn-secondary" onclick="showHint()">Mostrar Pista (-10 puntos)</button>
+            <button class="btn btn-secondary" onclick="resetLevel()">Reiniciar Nivel</button>
+        </div>
+    </div>
+
+    <div class="modal" id="celebrationModal">
+        <div class="modal-content">
+            <div class="celebration">🎉</div>
+            <h2>¡Felicidades!</h2>
+            <p class="score">Puntuación: <span id="finalScore">0</span></p>
+            <p id="celebrationMessage"></p>
+            <button class="btn btn-primary" onclick="nextLevel()">Siguiente Nivel</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let score = 100;
+        let completedWords = 0;
+        let totalWords = 0;
+
+        const levels = {
+            1: {
+                name: "Primeros Héroes de la Resistencia",
+                grid: [
+                    ['1', '1', '1', '1', '1', '1', '1', '1', '1', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['2', '2', '2', '2', '2', '2', '2', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#']
+                ],
+                clues: {
+                    horizontal: [
+                        { number: 1, clue: "Cacique indígena que resistió la conquista española", answer: "DIRIANGEN", row: 0, col: 0, length: 9 },
+                        { number: 3, clue: "Cacique chorotega que dio nombre al país", answer: "NICARAO", row: 2, col: 0, length: 7 }
+                    ],
+                    vertical: []
+                }
+            },
+            2: {
+                name: "La Guerra Nacional",
+                grid: [
+                    ['#', '#', '1', '1', '1', '1', '1', '1', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '2', '2', '2', '2', '2', '2', '2', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['3', '3', '3', '3', '3', '3', '3', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#']
+                ],
+                clues: {
+                    horizontal: [
+                        { number: 2, clue: "Héroe de la Batalla de San Jacinto", answer: "ANDRES", row: 0, col: 2, length: 6 },
+                        { number: 4, clue: "Defensor de la plaza de Masaya en 1856", answer: "EMANUEL", row: 3, col: 1, length: 7 },
+                        { number: 5, clue: "Apellido del héroe de la resistencia contra los filibusteros", answer: "MONGALO", row: 5, col: 0, length: 7 }
+                    ],
+                    vertical: []
+                }
+            },
+            3: {
+                name: "Héroes y Mártires del Siglo XX",
+                grid: [
+                    ['1', '1', '1', '1', '1', '1', '1', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '2', '2', '2', '2', '2', '2', '2', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
+                    ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#']
+                ],
+                clues: {
+                    horizontal: [
+                        { number: 6, clue: "General de Hombres Libres", answer: "SANDINO", row: 0, col: 0, length: 7 },
+                        { number: 7, clue: "Mártir de la Soberanía Nacional en 1912", answer: "ZELEDON", row: 3, col: 1, length: 7 }
+                    ],
+                    vertical: []
+                }
+            }
+        };
+
+        function selectLevel(level) {
+            currentLevel = level;
+            score = 100;
+            completedWords = 0;
+            
+            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.level-btn')[level - 1].classList.add('active');
+            
+            initializeGrid();
+            updateClues();
+            updateProgress();
+        }
+
+        function initializeGrid() {
+            const grid = document.getElementById('crosswordGrid');
+            grid.innerHTML = '';
+            
+            const levelData = levels[currentLevel];
+            totalWords = levelData.clues.horizontal.length + levelData.clues.vertical.length;
+            
+            for (let i = 0; i < 10; i++) {
+                for (let j = 0; j < 10; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    
+                    if (levelData.grid[i][j] === '#') {
+                        cell.classList.add('black');
+                    } else {
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.style.textAlign = 'center';
+                        input.style.textTransform = 'uppercase';
+                        input.style.fontSize = '18px';
+                        input.style.fontWeight = 'bold';
+                        input.style.width = '100%';
+                        input.style.height = '100%';
+                        input.style.border = 'none';
+                        input.style.background = 'transparent';
+                        
+                        input.addEventListener('input', function() {
+                            this.value = this.value.toUpperCase();
+                            checkWord(i, j);
+                        });
+                        
+                        cell.appendChild(input);
+                        
+                        // Mostrar número de pista si es la primera celda de una palabra
+                        if (levelData.grid[i][j] !== '1' && levelData.grid[i][j] !== '#' && levelData.grid[i][j] !== ' ') {
+                            const numberSpan = document.createElement('span');
+                            numberSpan.textContent = levelData.grid[i][j];
+                            numberSpan.style.position = 'absolute';
+                            numberSpan.style.top = '2px';
+                            numberSpan.style.left = '2px';
+                            numberSpan.style.fontSize = '10px';
+                            numberSpan.style.color = '#666';
+                            cell.appendChild(numberSpan);
+                        }
+                    }
+                    
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function updateClues() {
+            const container = document.getElementById('cluesContainer');
+            container.innerHTML = '';
+            
+            const levelData = levels[currentLevel];
+            
+            if (levelData.clues.horizontal.length > 0) {
+                const horizontalTitle = document.createElement('h4');
+                horizontalTitle.textContent = 'Horizontal:';
+                horizontalTitle.style.marginBottom = '10px';
+                container.appendChild(horizontalTitle);
+                
+                levelData.clues.horizontal.forEach(clue => {
+                    const clueItem = document.createElement('div');
+                    clueItem.className = 'clue-item';
+                    clueItem.innerHTML = `<span class="clue-number">${clue.number}</span>${clue.clue}`;
+                    clueItem.onclick = () => highlightClue(clue);
+                    container.appendChild(clueItem);
+                });
+            }
+            
+            if (levelData.clues.vertical.length > 0) {
+                const verticalTitle = document.createElement('h4');
+                verticalTitle.textContent = 'Vertical:';
+                verticalTitle.style.margin = '20px 0 10px 0';
+                container.appendChild(verticalTitle);
+                
+                levelData.clues.vertical.forEach(clue => {
+                    const clueItem = document.createElement('div');
+                    clueItem.className = 'clue-item';
+                    clueItem.innerHTML = `<span class="clue-number">${clue.number}</span>${clue.clue}`;
+                    clueItem.onclick = () => highlightClue(clue);
+                    container.appendChild(clueItem);
+                });
+            }
+        }
+
+        function highlightClue(clue) {
+            document.querySelectorAll('.cell').forEach(cell => {
+                if (!cell.classList.contains('black')) {
+                    cell.style.background = 'white';
+                }
+            });
+            
+            if (clue.row !== undefined) {
+                for (let i = 0; i < clue.length; i++) {
+                    const cell = document.querySelector(`[data-row="${clue.row}"][data-col="${clue.col + i}"]`);
+                    if (cell && !cell.classList.contains('black')) {
+                        cell.style.background = '#fff3cd';
+                    }
+                }
+            } else if (clue.col !== undefined) {
+                for (let i = 0; i < clue.length; i++) {
+                    const cell = document.querySelector(`[data-row="${clue.row + i}"][data-col="${clue.col}"]`);
+                    if (cell && !cell.classList.contains('black')) {
+                        cell.style.background = '#fff3cd';
+                    }
+                }
+            }
+        }
+
+        function checkWord(row, col) {
+            const levelData = levels[currentLevel];
+            
+            levelData.clues.horizontal.forEach(clue => {
+                if (clue.row === row && col >= clue.col && col < clue.col + clue.length) {
+                    checkHorizontalWord(clue);
+                }
+            });
+            
+            levelData.clues.vertical.forEach(clue => {
+                if (clue.col === col && row >= clue.row && row < clue.row + clue.length) {
+                    checkVerticalWord(clue);
+                }
+            });
+        }
+
+        function checkHorizontalWord(clue) {
+            let word = '';
+            for (let i = 0; i < clue.length; i++) {
+                const cell = document.querySelector(`[data-row="${clue.row}"][data-col="${clue.col + i}"]`);
+                if (cell && cell.querySelector('input')) {
+                    word += cell.querySelector('input').value;
+                }
+            }
+            
+            if (word === clue.answer) {
+                for (let i = 0; i < clue.length; i++) {
+                    const cell = document.querySelector(`[data-row="${clue.row}"][data-col="${clue.col + i}"]`);
+                    if (cell) {
+                        cell.classList.add('correct');
+                    }
+                }
+                completedWords++;
+                updateProgress();
+                showFunFact(clue);
+            }
+        }
+
+        function checkVerticalWord(clue) {
+            let word = '';
+            for (let i = 0; i < clue.length; i++) {
+                const cell = document.querySelector(`[data-row="${clue.row + i}"][data-col="${clue.col}"]`);
+                if (cell && cell.querySelector('input')) {
+                    word += cell.querySelector('input').value;
+                }
+            }
+            
+            if (word === clue.answer) {
+                for (let i = 0; i < clue.length; i++) {
+                    const cell = document.querySelector(`[data-row="${clue.row + i}"][data-col="${clue.col}"]`);
+                    if (cell) {
+                        cell.classList.add('correct');
+                    }
+                }
+                completedWords++;
+                updateProgress();
+                showFunFact(clue);
+            }
+        }
+
+        function checkAnswers() {
+            const levelData = levels[currentLevel];
+            
+            levelData.clues.horizontal.forEach(clue => {
+                checkHorizontalWord(clue);
+            });
+            
+            levelData.clues.vertical.forEach(clue => {
+                checkVerticalWord(clue);
+            });
+            
+            if (completedWords === totalWords) {
+                showCelebration();
+            }
+        }
+
+        function showFunFact(clue) {
+            const funFacts = {
+                "DIRIANGEN": "¡Correcto! Diriangén fue un valiente cacique que defendió su territorio contra los conquistadores españoles.",
+                "NICARAO": "¡Excelente! Nicarao fue un líder chorotega que dio nombre a nuestro país: Nicaragua.",
+                "ANDRES": "¡Bien hecho! Andrés Castro fue un héroe en la Batalla de San Jacinto el 14 de septiembre de 1856.",
+                "EMANUEL": "¡Correcto! Emanuel Mongalo fue un patriota que defendió la plaza de Masaya.",
+                "MONGALO": "¡Excelente! Mongalo es recordado por su valentía en la lucha contra los filibusteros.",
+                "SANDINO": "¡Magnífico! Augusto C. Sandino fue el General de Hombres Libres que luchó contra la ocupación estadounidense.",
+                "ZELEDON": "¡Bien hecho! Benjamín Zeledón fue mártir de la Soberanía Nacional en 1912."
+            };
+            
+            if (funFacts[clue.answer]) {
+                setTimeout(() => {
+                    alert(funFacts[clue.answer]);
+                }, 500);
+            }
+        }
+
+        function showHint() {
+            if (score >= 10) {
+                score -= 10;
+                const hints = {
+                    1: "Piensa en los caciques indígenas que resistieron la conquista",
+                    2: "Recuerda los héroes de la guerra contra los filibusteros",
+                    3: "Piensa en los héroes del siglo XX que lucharon por la soberanía"
+                };
+                alert(`Pista: ${hints[currentLevel]}`);
+            } else {
+                alert("No tienes suficientes puntos para usar una pista.");
+            }
+        }
+
+        function updateProgress() {
+            const progress = (completedWords / totalWords) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showCelebration() {
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('celebrationMessage').textContent = `Has completado el ${levels[currentLevel].name} con éxito.`;
+            document.getElementById('celebrationModal').style.display = 'flex';
+        }
+
+        function nextLevel() {
+            document.getElementById('celebrationModal').style.display = 'none';
+            if (currentLevel < 3) {
+                selectLevel(currentLevel + 1);
+            } else {
+                alert('¡Felicidades! Has completado todos los niveles del Crucigrama de la Historia.');
+            }
+        }
+
+        function resetLevel() {
+            selectLevel(currentLevel);
+        }
+
+        // Inicializar el juego
+        selectLevel(1);
+    </script>
+</body>
+</html>
